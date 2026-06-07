@@ -1,0 +1,65 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FAQ Chatbot</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px;
+           margin: 40px auto; padding: 0 16px; }
+    #chat { border: 1px solid #ddd; height: 350px;
+            overflow-y: auto; padding: 12px;
+            border-radius: 8px; margin-bottom: 12px; }
+    .user { text-align: right; color: #185FA5; margin: 6px 0; }
+    .bot  { text-align: left;  color: #0F6E56; margin: 6px 0; }
+    #row  { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; border: 1px solid #ddd;
+            border-radius: 6px; font-size: 14px; }
+    button { padding: 10px 20px; background: #1D9E75;
+             color: white; border: none; border-radius: 6px;
+             cursor: pointer; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>FAQ Chatbot</h2>
+  <div id="chat"></div>
+  <div id="row">
+    <input id="q" placeholder="Ask a question..." />
+    <button onclick="ask()">Send</button>
+  </div>
+  <script>
+    async function ask() {
+      const q = document.getElementById('q').value;
+      if (!q.trim()) return;
+      addMsg('You: ' + q, 'user');
+      document.getElementById('q').value = '';
+      const res  = await fetch('/ask', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({question: q})
+      });
+      const data = await res.json();
+      addMsg('Bot: ' + data.answer, 'bot');
+    }
+    function addMsg(text, cls) {
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = text;
+      const chat = document.getElementById('chat');
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    document.getElementById('q')
+      .addEventListener('keydown', e => { if(e.key==='Enter') ask(); });
+  </script>
+</body>
+</html>
+6
+Run & test
+terminal
+Start the Flask server and open the app in your browser.
+
+python app.py
+Then open your browser and go to:
+
+http://127.0.0.1:5000
+✅ Try asking: "What is machine learning?" or "How do I install Python?" — the bot should return the closest FAQ answer automatically.
